@@ -71,6 +71,29 @@ class FlujosReportes:
         
         repro_lista = [s for s in sesiones_semana if s['estado'] == 'REPROGRAMADA']
 
+        # Agregación por categoría: dictadas + reprogramadas (apiladas, ordenado por total desc)
+        categorias_dict = {}
+        for s in sesiones_semana:
+            cat = s.get('categoria_programa')
+            if not cat:
+                continue
+            if cat not in categorias_dict:
+                categorias_dict[cat] = {'nombre': cat, 'dictadas': 0, 'reprogramadas': 0}
+            if s['estado'] == 'DICTADA':
+                categorias_dict[cat]['dictadas'] += 1
+            elif s['estado'] == 'REPROGRAMADA':
+                categorias_dict[cat]['reprogramadas'] += 1
+
+        categorias_lista = sorted(
+            categorias_dict.values(),
+            key=lambda c: c['dictadas'] + c['reprogramadas'],
+            reverse=True,
+        )
+        max_categoria = max(
+            (c['dictadas'] + c['reprogramadas'] for c in categorias_lista),
+            default=1,
+        )
+
         # 5. Configuración y Renderizado
         conf = self.core.get_template_config("informe_semanal")
         destinatario = conf.get("fixed_recipient", "william.cruzado@upn.edu.pe")
@@ -82,7 +105,9 @@ class FlujosReportes:
                 total_dictadas=total_d,
                 total_reprogramadas=total_r,
                 reprogramadas_lista=repro_lista,
-                todas_sesiones=sesiones_semana
+                todas_sesiones=sesiones_semana,
+                categorias_lista=categorias_lista,
+                max_categoria=max_categoria,
             )
         except Exception:
             logger.exception("Error crítico al renderizar el informe semanal")
