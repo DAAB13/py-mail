@@ -38,8 +38,6 @@
       border-radius: 6px;
       width: 33.33%;
     }
-    .stat-card.dictadas { border-top-color: #28a745; }
-    .stat-card.reprogramadas { border-top-color: #dc3545; }
     
     .stat-value {
       font-size: 24px;
@@ -117,24 +115,59 @@
 <body>
 
 <div class="container">
-  <p>Estimado <strong>William</strong>,</p>
+  <p>Estimado William,</p>
   <p>Le comparto el estado de las sesiones correspondientes a esta semana (Lunes a Domingo):</p>
 
   <!-- Tarjetas de Resumen -->
   <div class="stats-row">
-    <div class="stat-card">
+    <div class="stat-card" style="border-top-color: #fca311;">
       <div class="stat-value">{{ total_programadas }}</div>
       <div class="stat-label">Sesiones Programadas</div>
     </div>
-    <div class="stat-card dictadas">
+    <div class="stat-card" style="border-top-color: #28a745;">
       <div class="stat-value">{{ total_dictadas }}</div>
       <div class="stat-label">Sesiones Dictadas</div>
     </div>
-    <div class="stat-card reprogramadas">
+    <div class="stat-card" style="border-top-color: #dc3545;">
       <div class="stat-value">{{ total_reprogramadas }}</div>
       <div class="stat-label">Sesiones Reprogramadas</div>
     </div>
   </div>
+
+  <!-- Gráfico: Sesiones por Categoría de Programa -->
+  {% if categorias_lista %}
+  <div style="margin-bottom: 25px;">
+    <p style="font-weight: bold; color: #333; margin-bottom: 10px; font-size: 13px;">
+      Sesiones por Categoría de Programa
+    </p>
+    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-size: 12px;">
+      {% for c in categorias_lista %}
+      <tr>
+        <td style="width: 180px; padding: 4px 8px 4px 0; color: #444; vertical-align: middle;">
+          {{ c.nombre }}
+        </td>
+        <td style="vertical-align: middle; padding: 4px 0;">
+          <table cellpadding="0" cellspacing="0" border="0" width="100%">
+            <tr>
+              {% if c.dictadas > 0 %}
+              <td style="background-color: #28a745; height: 18px; width: {{ (c.dictadas * 100 / max_categoria) | round(0, 'floor') | int }}%; color: #fff; font-weight: bold; padding: 0 6px; white-space: nowrap;">
+                {{ c.dictadas }}
+              </td>
+              {% endif %}
+              {% if c.reprogramadas > 0 %}
+              <td style="background-color: #dc3545; height: 18px; width: {{ (c.reprogramadas * 100 / max_categoria) | round(0, 'floor') | int }}%; color: #fff; font-weight: bold; padding: 0 6px; white-space: nowrap;">
+                {{ c.reprogramadas }}
+              </td>
+              {% endif %}
+              <td>&nbsp;</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endif %}
 
   <!-- Resumen de Reprogramadas -->
   {% if reprogramadas_lista %}
@@ -156,6 +189,7 @@
           <th style="width: 70px;">FECHAS</th>
           <th style="width: 50px;">PERIODO</th>
           <th style="width: 50px;">NRC</th>
+          <th>PROGRAMA</th>
           <th>CURSO</th>
           <th style="width: 30px;">#SES</th>
           <th style="width: 90px;">ESTADO</th>
@@ -167,6 +201,7 @@
           <td style="white-space: nowrap;">{{ s.fecha }}</td>
           <td>{{ s.periodo }}</td>
           <td>{{ s.nrc }}</td>
+          <td>{{ s.programa }}</td>
           <td>{{ s.curso }}</td>
           <td align="center">{{ s.sesion }}</td>
           <td align="center">

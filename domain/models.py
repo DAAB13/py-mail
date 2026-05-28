@@ -77,6 +77,8 @@ class SesionProgramada:
             'tipo': self.soporte or "Clase",
             'periodo': self.periodo,
             'nrc': self.nrc,
+            'programa': self.programa,
+            'categoria_programa': self.categoria_programa,
             'curso': self.curso,
             'estado': str(self.estado_clase).upper(),
             'docente': self.docente

@@ -210,20 +210,22 @@ class FlujosAcademicos:
             )
             sesiones_docente = [s.dict_plantilla for s in sesiones_docente_raw]
 
-            email_dest = None
+            email_dest = ""
             if info_docente:
-                email_dest = info_docente.email_upn or info_docente.email_personal
+                email_dest = info_docente.email_upn or info_docente.email_personal or ""
                 nombre = info_docente.nombre_docente
             else:
                 nombre = sesiones_docente_raw[0].docente
                 logger.warning(
-                    f"Docente {nombre} no encontrado en maestro de docentes."
+                    f"Docente {nombre} no encontrado en maestro de docentes. "
+                    "Se generará el borrador sin destinatario para completar manualmente."
                 )
-                continue
 
             if not email_dest:
-                logger.warning(f"Docente {nombre} no tiene correo registrado.")
-                continue
+                logger.warning(
+                    f"Docente {nombre} sin correo registrado. "
+                    "Se generará el borrador sin destinatario para completar manualmente."
+                )
 
             try:
                 html = template.render(
