@@ -17,8 +17,6 @@ from config.logging_config import setup_logging
 # ---------------------------------------------------------------------------
 # Paleta de colores por flujo (Material) y niveles de log
 # ---------------------------------------------------------------------------
-COLOR_F1 = ft.Colors.GREEN_400
-COLOR_F1_PT = ft.Colors.TEAL_300
 COLOR_F2 = ft.Colors.BLUE_400
 COLOR_F3 = ft.Colors.AMBER_400
 
@@ -54,12 +52,12 @@ class PyMailApp:
         page.title = "Py Mail"
         page.theme_mode = ft.ThemeMode.DARK
         page.window.width = 920
-        page.window.height = 820
+        page.window.height = 760
         page.window.min_width = 820
-        page.window.min_height = 700
+        page.window.min_height = 640
         page.padding = 24
         page.spacing = 0
-        page.theme = ft.Theme(color_scheme_seed=ft.Colors.GREEN)
+        page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE)
         page.bgcolor = "#0f1115"
 
     def _show_critical_error(self, message: str):
@@ -77,8 +75,6 @@ class PyMailApp:
                 controls=[
                     self._build_header(),
                     ft.Container(height=12),
-                    self._build_flow1_card(),
-                    self._build_flow1_pt_card(),
                     self._build_flow2_card(),
                     self._build_flow3_card(),
                     ft.Container(height=8),
@@ -96,10 +92,10 @@ class PyMailApp:
                     "Py Mail",
                     size=30,
                     weight=ft.FontWeight.BOLD,
-                    color=ft.Colors.GREEN_300,
+                    color=ft.Colors.BLUE_300,
                 ),
                 ft.Text(
-                    "Automatización de correos académicos UPN",
+                    "Gestión Docente UPN — correos automatizados",
                     size=12,
                     color=ft.Colors.with_opacity(0.6, ft.Colors.WHITE),
                 ),
@@ -161,65 +157,6 @@ class PyMailApp:
             ),
         )
 
-    # ----- Flujo 1 -------------------------------------------------------
-    def _build_flow1_card(self) -> ft.Control:
-        self.f1_id_curso = ft.TextField(
-            label="ID del Curso",
-            hint_text="ej. 226201.1001",
-            border_color=ft.Colors.with_opacity(0.4, COLOR_F1),
-            focused_border_color=COLOR_F1,
-            cursor_color=COLOR_F1,
-            expand=True,
-            dense=True,
-        )
-        body = ft.Row(
-            controls=[
-                self.f1_id_curso,
-                self._action_button(
-                    "Generar Borrador",
-                    ft.Icons.SCHOOL_OUTLINED,
-                    COLOR_F1,
-                    lambda e: self._run_flow(self._f1_bienvenida),
-                ),
-            ],
-            spacing=12,
-            vertical_alignment=ft.CrossAxisAlignment.CENTER,
-        )
-        return self._make_card(
-            "F1: Bienvenida a Alumnos", COLOR_F1, ft.Icons.MAIL_OUTLINE, body
-        )
-
-    # ----- Flujo 1-PT (Portugués) ----------------------------------------
-    def _build_flow1_pt_card(self) -> ft.Control:
-        self.f1_pt_id_curso = ft.TextField(
-            label="ID del Curso",
-            hint_text="ej. 226201.1001",
-            border_color=ft.Colors.with_opacity(0.4, COLOR_F1_PT),
-            focused_border_color=COLOR_F1_PT,
-            cursor_color=COLOR_F1_PT,
-            expand=True,
-            dense=True,
-        )
-        body = ft.Row(
-            controls=[
-                self.f1_pt_id_curso,
-                self._action_button(
-                    "Generar Borrador",
-                    ft.Icons.TRANSLATE_OUTLINED,
-                    COLOR_F1_PT,
-                    lambda e: self._run_flow(self._f1_pt_bienvenida),
-                ),
-            ],
-            spacing=12,
-            vertical_alignment=ft.CrossAxisAlignment.CENTER,
-        )
-        return self._make_card(
-            "F1-PT: Bienvenida Portugués (sin destinatarios ni adjuntos)",
-            COLOR_F1_PT,
-            ft.Icons.LANGUAGE_OUTLINED,
-            body,
-        )
-
     # ----- Flujo 2 -------------------------------------------------------
     def _build_flow2_card(self) -> ft.Control:
         self.f2_id_curso = ft.TextField(
@@ -245,7 +182,7 @@ class PyMailApp:
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
         )
         return self._make_card(
-            "F2: Inicio para Docentes", COLOR_F2, ft.Icons.PERSON_OUTLINE, body
+            "Inicio para Docentes", COLOR_F2, ft.Icons.PERSON_OUTLINE, body
         )
 
     # ----- Flujo 3 -------------------------------------------------------
@@ -310,7 +247,7 @@ class PyMailApp:
             spacing=10,
         )
         return self._make_card(
-            "F3: Informe Semanal", COLOR_F3, ft.Icons.ASSESSMENT_OUTLINED, body
+            "Informe Semanal", COLOR_F3, ft.Icons.ASSESSMENT_OUTLINED, body
         )
 
     def _toggle_f3_dates(self, e=None):
@@ -382,7 +319,7 @@ class PyMailApp:
                             1, ft.Colors.with_opacity(0.08, ft.Colors.WHITE)
                         ),
                         border_radius=10,
-                        height=240,
+                        height=260,
                     ),
                 ],
                 spacing=8,
@@ -416,50 +353,6 @@ class PyMailApp:
     def _run_flow(self, target):
         """Ejecuta un flujo en un hilo separado para no bloquear la UI."""
         threading.Thread(target=target, daemon=True).start()
-
-    def _f1_bienvenida(self):
-        id_curso = (self.f1_id_curso.value or "").strip()
-        if not id_curso:
-            self.log("[F1] El ID del curso no puede estar vacío.", "danger")
-            return
-
-        try:
-            self.log(
-                f"[F1] Iniciando flujo de bienvenida para el curso: {id_curso}",
-                "success",
-            )
-            self.mailing_service.enviar_bienvenida_curso(id_curso)
-            self.log(
-                f"[F1] Borrador generado para el curso {id_curso}. Revisa Outlook.",
-                "success",
-            )
-        except Exception:
-            logger.exception(
-                f"Error en el flujo de bienvenida para el curso {id_curso}"
-            )
-            self.log("[F1] Error crítico. Revisa app.log para detalles.", "danger")
-
-    def _f1_pt_bienvenida(self):
-        id_curso = (self.f1_pt_id_curso.value or "").strip()
-        if not id_curso:
-            self.log("[F1-PT] El ID del curso no puede estar vacío.", "danger")
-            return
-
-        try:
-            self.log(
-                f"[F1-PT] Iniciando bienvenida portugués para el curso: {id_curso}",
-                "success",
-            )
-            self.mailing_service.enviar_bienvenida_curso_portugues(id_curso)
-            self.log(
-                f"[F1-PT] Borrador generado para el curso {id_curso}. Revisa Outlook.",
-                "success",
-            )
-        except Exception:
-            logger.exception(
-                f"Error en el flujo de bienvenida portugués para el curso {id_curso}"
-            )
-            self.log("[F1-PT] Error crítico. Revisa app.log para detalles.", "danger")
 
     def _f2_inicio_docentes(self):
         id_curso = (self.f2_id_curso.value or "").strip()

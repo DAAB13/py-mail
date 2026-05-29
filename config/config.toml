@@ -1,73 +1,24 @@
 # --- CONFIGURACIÓN LÓGICA DEL SISTEMA ---
 
-[general]
-app_name = "py-mail"
-version = "0.1.0"
-
-[mail]
-# Configuración global de correo
-sender_name = "Asistente Académico UPN"
-
-[templates]
-# Carpeta donde residen los .html de Jinja
-base_dir = "templates"
-
-[templates.bienvenida_alumnos]
-subject = "Bienvenida al curso: {curso} - {id}"
-# Nombres de archivos que deben estar en PATH_ADJUNTOS_ALUMNOS
-attachments = [
-  "Cambio de contraseña - Estudiante.pdf", "Configuración_de_Microsoft_Authenticator_Estudiante.pdf",
-  "GUIA CONTACTO UPN.pdf", "MANUAL PARA CONSULTAS A CONTACTO UPN.pdf",
-  "Reglamento de estudios de la escuela de posgrado y estudios continuos.pdf",
-  "condiciones de servicio de enseñanza.pdf"
-]
-attachments_path = "PATH_ADJUNTOS_ALUMNOS"
-type = "student_welcome"
-
-[templates.bienvenida_alumnos_portugues]
-subject = "Bienvenida al curso: {curso} - {id}"
-attachments = []
-type = "student_welcome_pt"
-
 [templates.inicio_docentes]
 subject = "Inicio de curso: {fecha_inicio} - {curso} - {id}"
-attachments = [
-  "FONT PRINCIPAL SHARP GROTESK BOOK_SEMIBOLD_ BOLD.zip", "Manual Portal Académico.pdf",
-  "acceder a videconferencias - class for teams.png", "IMAGEN ESTRUCTURA.png",
-  "UPN PPT Patron ppt.pptx", "Presentación DOCENTE EPEC.pptx"
-]
 attachments_path = "PATH_ADJUNTOS_DOCENTES"
-type = "teacher_start"
-
+# Imagen embebida en el cuerpo (no se lista como adjunto visible).
+inline_image = "preparación.png"
+inline_cid = "preparacion"
 
 [templates.informe_semanal]
 subject = "Reporte semanal supervisión - {fecha_lunes} al {fecha_domingo}"
 fixed_recipient = "william.cruzado@upn.edu.pe"
-type = "weekly_report"
-
-[business_rules]
-# Aquí podemos meter reglas como el límite de alumnos por correo en CCO, etc.
-max_recipients_cco = 50
 
 [content_vars]
-# Enlaces generales
-url_mimundo = "https://mimundo.upn.edu.pe/"
-url_contacto = "https://contacto.upn.edu.pe/"
+# Enlaces de soporte y tutoriales para docentes
 url_intranet = "https://intranet.upn.edu.pe/WebLogin/"
-url_tutoriales_alumnos = "https://educorpperu-my.sharepoint.com/personal/postgrado_upn_edu_pe/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fpostgrado%5Fupn%5Fedu%5Fpe%2FDocuments%2FSoporte%20Virtual%2FTutoriales%20Blackboard%20Ultra%2FTutoriales%20BB%20Ultra%20Estudiantes&ga=1&CT=1775796684051&OR=OWA%2DNT%2DMail&CID=e71bd604%2D5e6e%2D6f43%2D5e40%2Dde20d4b24124"
-url_tutoriales_docentes = "https://educorpperu-my.sharepoint.com/personal/postgrado_upn_edu_pe/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fpostgrado%5Fupn%5Fedu%5Fpe%2FDocuments%2FSoporte%20Virtual%2FTutoriales%20Blackboard%20Ultra%2FTutoriales%20BB%20Ultra%20Docentes&ct=1775797109320&or=OWA%2DNT%2DMail&cid=3fe59025%2D6ae7%2D5535%2Ddeec%2Da68ec22ba776&ga=1" 
+url_docente_epec = "https://educorpperu.sharepoint.com/:f:/s/POSGRADO-EPEC/IgA9U30EewaOTbKFRg9EhcBLAeVBbbDVG0XgkKxeVAqTatQ?e=51lQjC"
+url_tutoriales_docentes = "https://educorpperu-my.sharepoint.com/:f:/g/personal/postgrado_upn_edu_pe/Ej-NexzBAQROqS54Bz4ACm4Bw8FYOO4hNV6tTl2VnVAnUQ?e=6M3ZAs"
+url_capacitacion_class_teams = "https://educorpperu-my.sharepoint.com/:f:/g/personal/esmeralda_polo_upn_edu_pe/IgAdOukZX37dQY_Al9oFktQGASOW7TXvaeKTFiBYeyD8fyE?e=9EThJl"
 
-# Correos y Soporte
-email_ayuda_clave = "ayudaclave@upn.edu.pe"
+# Correos y soporte técnico
 email_soporte_tic = "mesaayudaupn@upn.edu.pe"
-whatsapp_upn = "+51 914 800 800"
-whatsapp_arturo = "+51 951 750 111"
-
-# Personal de Coordinación
-coordinador_nombre = "William Cruzado"
-coordinador_cargo = "Coordinador de Operaciones"
-coordinador_email = "william.cruzado@upn.edu.pe"
-
-asistente_nombre = "Diego Alvarado"
-asistente_cargo = "Asistente de Operaciones"
-asistente_email = "diego.alvarado@upn.edu.pe"
+email_ayuda_clave = "ayudaclave@upn.edu.pe"
+whatsapp_soporte_ti = "+51951750111"

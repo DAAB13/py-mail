@@ -9,7 +9,6 @@ dependencies = [
     "loguru>=0.7.3",
     "pandas>=3.0.2",
     "pyarrow>=23.0.1",
-    "pydantic>=2.12.5",
     "python-dotenv>=1.2.2",
     "pywin32>=311",
     "toml>=0.10.2",

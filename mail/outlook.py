@@ -1,28 +1,22 @@
 # mail/outlook.py
 
+from typing import Optional, List, Tuple
+
+import pythoncom
 import win32com.client as win32
 from loguru import logger
-from typing import Optional, List
-import pythoncom
+
+
+# Propiedades MAPI para marcar un adjunto como inline (referenciable por CID).
+PR_ATTACH_CONTENT_ID = "http://schemas.microsoft.com/mapi/proptag/0x3712001F"
+PR_ATTACHMENT_HIDDEN = "http://schemas.microsoft.com/mapi/proptag/0x7FFE000B"
+
+OL_MAIL_ITEM = 0  # Outlook olItemType para correos
 
 
 class OutlookMail:
-    """Clase para enviar correos vía Outlook Classic con reconexión automática."""
-
-    def __init__(self):
-        self.app = None
-        self._conectar()
-
-    def _conectar(self):
-        """Establece o refresca la conexión con Outlook."""
-        try:
-            # Forzamos la inicialización del COM para evitar hilos colgados
-            pythoncom.CoInitialize()
-            self.app = win32.Dispatch("Outlook.Application")
-            logger.info("Conexión con Outlook establecida/refrescada.")
-        except Exception:
-            logger.exception("Error crítico al establecer conexión con Outlook Classic")
-            self.app = None
+    """Cliente Outlook (Classic). Cada envío crea su propia conexión COM,
+    lo que permite usarlo desde hilos diferentes sin compartir estado."""
 
     def enviar(
         self,
@@ -32,14 +26,19 @@ class OutlookMail:
         adjuntos: Optional[List[str]] = None,
         cc: Optional[str] = None,
         bcc: Optional[str] = None,
-    ):
-        """Prepara, guarda en borradores y muestra un correo."""
+        adjuntos_inline: Optional[List[Tuple[str, str]]] = None,
+    ) -> bool:
+        """Crea el correo, guarda el borrador y lo muestra en Outlook.
+
+        `adjuntos_inline` es una lista de tuplas (cid, ruta). Cada imagen se
+        adjunta como inline-hidden y puede referenciarse desde el HTML con
+        `<img src="cid:{cid}">`.
+        """
         try:
-            # Clave para hilos: inicializar COM en el hilo actual y conectar
             pythoncom.CoInitialize()
             app = win32.Dispatch("Outlook.Application")
 
-            mail = app.CreateItem(0)  # 0 = olMailItem
+            mail = app.CreateItem(OL_MAIL_ITEM)
             mail.To = destinatario
             if cc:
                 mail.CC = cc
@@ -48,14 +47,13 @@ class OutlookMail:
             mail.Subject = asunto
             mail.HTMLBody = cuerpo_html
 
-            if adjuntos:
-                for ruta in adjuntos:
-                    mail.Attachments.Add(ruta)
+            for ruta in adjuntos or []:
+                mail.Attachments.Add(ruta)
 
-            # --- LA CLAVE ---
-            # Guardamos el correo en la carpeta de Borradores (Drafts)
+            for cid, ruta in adjuntos_inline or []:
+                self._adjuntar_inline(mail, cid, ruta)
+
             mail.Save()
-            # Lo mostramos en pantalla para revisión
             mail.Display()
 
             logger.success(f"Borrador guardado y mostrado para: {destinatario}")
@@ -65,3 +63,16 @@ class OutlookMail:
                 "Error crítico en la operación de Outlook (posible hilo o desconexión)"
             )
             return False
+
+    @staticmethod
+    def _adjuntar_inline(mail, cid: str, ruta: str) -> None:
+        """Adjunta una imagen como inline-hidden referenciable por CID."""
+        try:
+            attachment = mail.Attachments.Add(ruta)
+            pa = attachment.PropertyAccessor
+            pa.SetProperty(PR_ATTACH_CONTENT_ID, cid)
+            pa.SetProperty(PR_ATTACHMENT_HIDDEN, True)
+        except Exception:
+            logger.exception(
+                f"No se pudo embeber inline el adjunto '{ruta}' con CID '{cid}'"
+            )

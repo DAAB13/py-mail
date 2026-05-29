@@ -3,22 +3,6 @@
 from dataclasses import dataclass
 from typing import Optional
 
-@dataclass
-class Estudiante:
-    """Representa a un estudiante inscrito en un NRC específico."""
-    id: str
-    periodo: str
-    nrc: str
-    codigo_estudiante: str
-    nombre_estudiante: str
-    email_upn: Optional[str] = None
-    correo_est_personal: Optional[str] = None
-    cel_estudiante: Optional[str] = None
-
-    @property
-    def email_destino(self) -> str:
-        """Prioriza el correo institucional (UPN), si no hay, usa el personal."""
-        return self.email_upn or self.correo_est_personal or ""
 
 @dataclass
 class Docente:
@@ -28,6 +12,7 @@ class Docente:
     email_upn: Optional[str] = None
     celular: Optional[str] = None
     email_personal: Optional[str] = None
+
 
 @dataclass
 class SesionProgramada:
@@ -40,7 +25,7 @@ class SesionProgramada:
     programa: str
     categoria_programa: str
     curso: str
-    codigo_banner: str  # ID del docente
+    codigo_banner: str
     docente: str
     sesion: int
     fechas: str
@@ -48,12 +33,8 @@ class SesionProgramada:
     hora_inicio: str
     hora_fin: str
     total_horas: float
-    soporte: Optional[str] = None # Movido al final para evitar el TypeError
-    id_sesion: Optional[str] = None # Agregado para compatibilidad con el parquet
-
-    def get_resumen(self) -> str:
-        """Un pequeño resumen para usar en correos o logs."""
-        return f"{self.curso} (NRC: {self.nrc}) - {self.fechas} {self.hora_inicio}-{self.hora_fin}"
+    soporte: Optional[str] = None
+    id_sesion: Optional[str] = None
 
     @property
     def fecha_formateada(self) -> str:
@@ -67,19 +48,17 @@ class SesionProgramada:
 
     @property
     def dict_plantilla(self) -> dict:
-        """Devuelve un diccionario listo para ser consumido por las plantillas Jinja2."""
+        """Diccionario listo para ser consumido por las plantillas Jinja2."""
         return {
             'sesion': self.sesion,
             'fecha': self.fecha_formateada,
-            'fecha_iso': str(self.fechas),  # Útil para ordenamiento
+            'fecha_iso': str(self.fechas),
             'hora_inicio': str(self.hora_inicio)[:5],
             'hora_fin': str(self.hora_fin)[:5],
-            'tipo': self.soporte or "Clase",
             'periodo': self.periodo,
             'nrc': self.nrc,
             'programa': self.programa,
             'categoria_programa': self.categoria_programa,
             'curso': self.curso,
             'estado': str(self.estado_clase).upper(),
-            'docente': self.docente
         }

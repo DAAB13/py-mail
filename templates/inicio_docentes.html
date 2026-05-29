@@ -11,8 +11,8 @@
       margin: 0;
       padding: 20px;
     }
-    
-    /* --- DISEÑO DE LA TABLA MODERNIZADO --- */
+
+    /* --- TABLA DE HORARIO --- */
     .table-container {
       margin: 25px 0;
       border-radius: 8px;
@@ -31,7 +31,7 @@
       font-weight: 700;
       padding: 12px 15px;
       text-align: center;
-      border-bottom: 2px solid #fca311; /* Toque naranja UPN */
+      border-bottom: 2px solid #fca311;
       text-transform: uppercase;
       font-size: 0.85em;
       letter-spacing: 0.5px;
@@ -48,16 +48,8 @@
     .data-table tr:nth-child(even) {
       background-color: #fafafa;
     }
-    /* -------------------------------------- */
 
-    ul {
-      margin-top: 5px;
-      margin-bottom: 20px;
-      padding-left: 25px;
-    }
-    li {
-      margin-bottom: 10px;
-    }
+    /* --- TIPOGRAFÍA --- */
     a {
       color: #fca311;
       text-decoration: none;
@@ -71,16 +63,43 @@
       color: #000000;
       border-bottom: 1px solid #fca311;
       display: inline-block;
-      margin-bottom: 10px;
+      margin: 20px 0 10px;
       padding-bottom: 2px;
+    }
+
+    /* --- TABLAS DE SOPORTE --- */
+    .support-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .support-table td {
+      border: 1px solid #d9d9d9;
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+    .support-table .label {
+      background-color: #f4f4f4;
+      font-weight: bold;
+      width: 25%;
+    }
+    .support-table ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .support-table li {
+      margin-bottom: 4px;
     }
   </style>
 </head>
 <body>
 
-  <p>Estimado(a) docente, reciba un cordial saludo;</p>
+  <p>Estimado(a) Docente, buen día:</p>
 
-  <p>De acuerdo con lo informado por nuestro coordinador académico, me permito solicitar su especial apoyo para el desarrollo del curso <strong>{{ curso }} {{ id }}</strong> que tiene a cargo y que <strong>inicia la presente semana</strong>.</p>
+  <p>El desarrollo de cada curso es clave para brindar una buena experiencia a nuestros estudiantes. Por ello, contar con lineamientos claros nos ayuda a organizar mejor el dictado, asegurar el cumplimiento de los procesos y mantener un estándar de calidad.</p>
+
+  <p>Por esta razón, queremos compartirle los principales puntos a considerar para el desarrollo de su curso:</p>
 
   <div class="table-container">
     <table class="data-table">
@@ -103,45 +122,51 @@
     </table>
   </div>
 
-  <p><strong>IMPORTANTE: Solicitamos su especial apoyo con las siguientes acciones para el cumplimiento de la correcta publicación de los contenidos:</strong></p>
+  <p style="text-align:center; margin: 20px 0;">
+    <img src="cid:preparacion" alt="Lineamientos para el desarrollo del curso" style="max-width:100%; height:auto;">
+  </p>
 
-  <p class="section-title">1. Aula Virtual (Blackboard)</p>
-  <p>Subir el <strong>material, el sílabo (formato PDF - obligatorio) y la bienvenida</strong> a sus estudiantes. Se adjunta Plantilla del PPT UPN y la estructura de carga que debe considerar:</p>
-  
-  <ul>
-    <li><strong>Sección anuncios:</strong> Colocar mensaje de bienvenida y avisos de interés en 'anuncios'.</li>
-    <li><strong>Sección Información general del curso:</strong> Subir sílabo (PDF), presentación del docente (PPT) y el <strong>CRONOGRAMA DE CLASES</strong> detallado arriba.</li>
-    <li><strong>Sección Recursos y materiales:</strong> PPTs (mínimo 1 por semana) y recursos adicionales (lecturas, videos, etc.).</li>
-    <li><strong>Sección Evaluación:</strong> Rúbrica y creación de actividades calificadas (tareas, foros, etc.).</li>
-  </ul>
+  <p class="section-title">🛠 Soporte y recursos</p>
 
-  <p class="section-title">2. Cronograma de Clases</p>
-  <p>Debe cargar un contenido titulado <strong>CRONOGRAMA DE CLASES</strong> con el cuadro de programación (fechas y horarios) enviado en este correo. Se sugiere añadir al final: <em>"En caso de variación por motivos de fuerza mayor, se comunicará la reprogramación correspondiente"</em>.</p>
+  <p><strong>📚 Materiales de apoyo</strong></p>
+  <table class="support-table">
+    <tr>
+      <td class="label">Manuales y Tutoriales Docente</td>
+      <td>
+        <ul>
+          <li><a href="{{ url_docente_epec }}">📁 Docente EPEC UPN</a></li>
+          <li><a href="{{ url_tutoriales_docentes }}">Tutoriales BB Ultra Docentes</a></li>
+          <li><a href="{{ url_capacitacion_class_teams }}">Capacitación Class Teams - Cursos de verano 2026</a></li>
+        </ul>
+      </td>
+    </tr>
+  </table>
 
-  <p>La asistencia se registra a través del <strong>Portal Docente</strong>.</p>
+  <p><strong>⚙ Soporte técnico</strong></p>
+  <table class="support-table">
+    <tr>
+      <td class="label"><strong>Intranet UPN</strong></td>
+      <td>Soporte Virtual UPN – Pestaña herramientas</td>
+      <td><a href="{{ url_intranet }}">{{ url_intranet }}</a></td>
+    </tr>
+    <tr>
+      <td class="label" rowspan="3"><strong>TI</strong></td>
+      <td>Correo – Mesa de ayuda</td>
+      <td><a href="mailto:{{ email_soporte_tic }}">{{ email_soporte_tic }}</a></td>
+    </tr>
+    <tr>
+      <td>WSP – Soporte automático y/o sincrónico</td>
+      <td><a href="https://wa.me/{{ whatsapp_soporte_ti|replace('+', '') }}">https://wa.me/{{ whatsapp_soporte_ti }}</a></td>
+    </tr>
+    <tr>
+      <td>Problemas con Clave</td>
+      <td><a href="mailto:{{ email_ayuda_clave }}">{{ email_ayuda_clave }}</a></td>
+    </tr>
+  </table>
 
-  <p class="section-title">3. Listado de Estudiantes</p>
-  <ul>
-    <li><strong>Intranet UPN:</strong> <a href="{{ url_intranet }}">{{ url_intranet }}</a> (Académico > Reportes > Reportes académicos).</li>
-    <li><strong>Blackboard:</strong> Sección "Lista" en el panel derecho de su curso.</li>
-  </ul>
+  <p>Agradecemos su compromiso con el desarrollo del curso y quedamos atentos a cualquier consulta.</p>
 
-  <p>Le compartimos los tutoriales de la plataforma Blackboard Ultra: 📁 <a href="{{ url_tutoriales_docentes }}">Tutoriales BB Ultra Docentes</a></p>
-
-  <p><strong>Cierre de Notas:</strong> Cuenta con un máximo de <strong>7 días</strong> tras culminar el curso para registrar notas en el Portal Docente. Pasado este plazo, el curso se elimina de la plataforma.</p>
-
-  <p class="section-title">4. Incidencias Técnicas</p>
-  <ul>
-    <li><strong>Soporte Virtual:</strong> Vía Intranet UPN (Herramientas > Soporte virtual).</li>
-    <li><strong>Correo:</strong> <a href="mailto:{{ email_soporte_tic }}">{{ email_soporte_tic }}</a></li>
-    <li><strong>WhatsApp ArturoUPN:</strong> <a href="https://wa.me/{{ whatsapp_arturo|replace(' ', '')|replace('+', '') }}">Chat de Soporte Técnico</a></li>
-    <li><strong>Problemas de Clave:</strong> <a href="mailto:{{ email_ayuda_clave }}">{{ email_ayuda_clave }}</a></li>
-  </ul>
-
-  <p>Para cualquier apoyo adicional relacionado al aspecto académico, puede comunicarse directamente con nosotros respondiendo a este correo.</p>
-
-  <p>Atentamente,</p>
-  <p><strong>Escuela de Posgrado UPN</strong></p>
+  <p>Gracias.</p>
 
 </body>
 </html>
